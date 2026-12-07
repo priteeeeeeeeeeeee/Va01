@@ -1,0 +1,14 @@
+{
+  "name": "openna",
+  "version": "0.1.0",
+  "description": "Local-first web workspace for persistent AI agents (Claude Code / Codex CLI) with queues and agent-to-agent messaging.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.5" },
+  "bin": { "openna": "src/server.js" },
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning src/server.js",
+    "test": "node --no-warnings=ExperimentalWarning --test test/*.test.js"
+  }
+}

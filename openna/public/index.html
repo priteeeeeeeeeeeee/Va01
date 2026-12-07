@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121218">
+  <title>Openna</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="/favicon.svg" alt="" width="26" height="26">
+        <span>Openna</span>
+      </div>
+      <button class="btn primary block" id="newAgentBtn" type="button">+ สร้าง agent</button>
+      <div class="section-label">Agents</div>
+      <nav class="agent-list" id="agentList" aria-label="รายชื่อ agent"></nav>
+      <div class="sidebar-foot" id="connState">กำลังเชื่อมต่อ…</div>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-card">
+          <img src="/favicon.svg" alt="" width="56" height="56">
+          <h1>ยินดีต้อนรับสู่ Openna</h1>
+          <p>สร้าง agent ที่เป็นเพื่อนร่วมทีม AI แต่ละตัวมีโฟลเดอร์งาน คำสั่งประจำตัว และคิวงานของตัวเอง แล้วให้พวกมันส่งงานหากันได้</p>
+          <button class="btn primary" id="emptyCreateBtn" type="button">สร้าง agent ตัวแรก</button>
+        </div>
+      </div>
+
+      <section class="chat hidden" id="chat">
+        <header class="chat-header">
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="เปิดรายชื่อ agent">☰</button>
+          <div class="chat-title" id="chatTitle"></div>
+          <div class="chat-actions">
+            <button class="btn ghost small" id="pauseBtn" type="button"></button>
+            <button class="btn ghost small" id="queueToggleBtn" type="button">คิว</button>
+            <button class="icon-btn" id="moreBtn" type="button" aria-label="เมนู agent" aria-haspopup="menu">⋯</button>
+            <div class="menu hidden" id="moreMenu" role="menu">
+              <button type="button" role="menuitem" data-action="edit">แก้ไข agent</button>
+              <button type="button" role="menuitem" data-action="reset">เริ่มบทสนทนาใหม่</button>
+              <button type="button" role="menuitem" data-action="delete" class="danger">ลบ agent</button>
+            </div>
+          </div>
+        </header>
+        <div class="chat-body">
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <aside class="queue-panel hidden" id="queuePanel" aria-label="คิวงาน">
+            <div class="panel-head">
+              <strong>คิวงาน</strong>
+              <button class="icon-btn" id="queueCloseBtn" type="button" aria-label="ปิด">✕</button>
+            </div>
+            <div id="queueList"></div>
+          </aside>
+        </div>
+        <form class="composer" id="composer">
+          <textarea id="input" rows="1" placeholder="พิมพ์ข้อความ…" title="Enter ส่ง, Shift+Enter ขึ้นบรรทัดใหม่" aria-label="ข้อความ"></textarea>
+          <button class="btn primary" type="submit" id="sendBtn">ส่ง</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="agentDialog">
+    <form method="dialog" id="agentForm" class="dialog-form">
+      <h2 id="agentDialogTitle">สร้าง agent</h2>
+      <div class="row">
+        <label class="avatar-field">
+          <span>ไอคอน</span>
+          <input name="avatar" maxlength="8" value="🤖" required>
+        </label>
+        <label class="grow">
+          <span>ชื่อ</span>
+          <input name="name" maxlength="40" required placeholder="เช่น Researcher">
+        </label>
+        <label class="color-field">
+          <span>สี</span>
+          <input name="color" type="color" value="#6d5dfc">
+        </label>
+      </div>
+      <div class="emoji-row" id="emojiRow"></div>
+      <div class="row">
+        <label class="grow">
+          <span>AI ที่ใช้ (CLI ในเครื่อง)</span>
+          <select name="provider" id="providerSelect"></select>
+        </label>
+        <label class="grow">
+          <span>โมเดล (เว้นว่าง = ค่าเริ่มต้น)</span>
+          <input name="model" list="modelList" placeholder="ค่าเริ่มต้นของ CLI">
+          <datalist id="modelList"></datalist>
+        </label>
+      </div>
+      <label>
+        <span>สิทธิ์ในการทำงาน</span>
+        <select name="permissionMode" id="permissionSelect"></select>
+        <small class="hint" id="permissionHint"></small>
+      </label>
+      <label>
+        <span>คำสั่งประจำตัว (บรรทัดแรกคือหน้าที่ ซึ่ง agent อื่นจะเห็น)</span>
+        <textarea name="instructions" rows="6" placeholder="เช่น: นักวิจัย หาข้อมูลจากเว็บและสรุปเป็นภาษาไทยสั้นๆ พร้อมแหล่งอ้างอิง"></textarea>
+      </label>
+      <div class="templates" id="templates"></div>
+      <label>
+        <span>โฟลเดอร์งาน (เว้นว่าง = สร้างให้อัตโนมัติ)</span>
+        <input name="workspace" placeholder="/home/me/my-project">
+      </label>
+      <p class="form-error" id="agentFormError" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel" formnovalidate type="submit">ยกเลิก</button>
+        <button class="btn primary" value="save" type="submit" id="agentSaveBtn">สร้าง</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
